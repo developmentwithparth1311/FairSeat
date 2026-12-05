@@ -77,13 +77,24 @@ local feature-hashing index without downloading a model. Gemini, Groq, and a
 Sentence Transformer index are optional. No machine-learning model is trained
 for allocation.
 
-## Build and run the C++ application
+## Build the allocation engine
 
-From the repository root:
-
+On **macOS / Linux**:
 ```bash
 make
-./allocator_app
+```
+
+On **Windows** (or any system with Python and a C++ compiler like MinGW/g++ or Clang):
+```bash
+python build_engine.py
+# or double-click build.bat
+```
+
+> **Windows Note**: If you do not have `make` installed on Windows, running `python build_engine.py` will directly compile `allocator_runner.exe` using `g++` or `clang++`. Alternatively, you can run the project natively inside WSL (`wsl --install`).
+
+To run the standalone CLI tool:
+```bash
+./allocator_app      # On Windows: allocator_app.exe
 ```
 
 The menu loads candidate and company CSV files, builds preference lists, runs
