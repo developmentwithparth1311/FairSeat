@@ -8,9 +8,9 @@ struct Candidate {
     int id;
     std::string name;
     std::set<std::string> skills;
-    double cgpa;         
-    std::string sector;    
-    std::string location;   
+    double cgpa;
+    std::string sector;
+    std::string location;
 
     std::set<std::string> qualifications;
     std::vector<std::string> preferredLocations;
@@ -21,6 +21,6 @@ struct Candidate {
     std::vector<int> submittedPreferences;
     bool hasSubmittedPreferences = false;
     std::vector<int> preferenceList;
-    size_t nextPrefIdx = 0;  
-    int matchedCompany = -1; 
+    size_t nextPrefIdx = 0;
+    int matchedCompany = -1;
 };

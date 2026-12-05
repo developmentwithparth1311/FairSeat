@@ -5,7 +5,9 @@ import ipaddress
 import io
 import logging
 import re
+import shutil
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -27,13 +29,11 @@ from .loaders import CandidateExport, CompanyExport, ExportData, ExportLoadError
 from .profiles import CandidateDataStore
 from .skills import SkillAnalyzer
 
-
 REPO_ROOT = Path(__file__).resolve().parents[2]
 FRONTEND_DIR = REPO_ROOT / "frontend"
 MAX_REQUEST_BYTES = 2_100_000
 MAX_CHAT_SESSIONS = 1000
 logger = logging.getLogger(__name__)
-
 
 class RequestBodyLimitMiddleware:
     """Bound request bodies even when the client uses chunked transfer."""
@@ -81,42 +81,84 @@ class RequestBodyLimitMiddleware:
                     "headers": [(b"content-type", b"application/json")]})
         await send({"type": "http.response.body", "body": b'{"detail":"Request body is too large."}'})
 
-
 class DemoCsvRequest(BaseModel):
     candidates_csv: str = Field(min_length=1, max_length=1_000_000)
     companies_csv: str = Field(min_length=1, max_length=1_000_000)
-
 
 class DemoRunRequest(DemoCsvRequest):
     dataset_name: str = Field(default="Synthetic demo dataset", min_length=1, max_length=100)
     synthetic: bool = False
 
-
 class CandidateSimulationRequest(BaseModel):
     opportunity_ids: list[str] = Field(max_length=100)
-
 
 def _csv_preview(content: str) -> tuple[int, list[dict[str, str]]]:
     reader = csv.DictReader(io.StringIO(content))
     rows = list(reader)
     return len(rows), rows[:5]
 
+def _get_runner_path(config: Settings) -> Path:
+    candidates = [
+        config.engine_runner_path,
+        config.engine_runner_path.with_suffix(".exe"),
+        REPO_ROOT / ("allocator_runner.exe" if sys.platform == "win32" else "allocator_runner"),
+        REPO_ROOT / "allocator_runner",
+        REPO_ROOT / "allocator_runner.exe",
+    ]
+    for p in candidates:
+        if p.is_file():
+            return p
+    return config.engine_runner_path.with_suffix(".exe") if sys.platform == "win32" else config.engine_runner_path
 
-def _ensure_runner(config: Settings) -> None:
-    try:
-        result = subprocess.run(
-            ["make", "allocator_runner"], cwd=REPO_ROOT,
-            capture_output=True, text=True, timeout=90, check=False,
-        )
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        raise HTTPException(status_code=503, detail=f"Could not prepare the allocation engine: {exc}") from exc
-    if result.returncode != 0 or not config.engine_runner_path.is_file():
-        detail = result.stderr.strip()[-1200:] or "C++ engine build failed"
-        raise HTTPException(status_code=503, detail=detail)
+def _ensure_runner(config: Settings) -> Path:
+    runner_path = _get_runner_path(config)
+    if runner_path.is_file():
+        return runner_path
 
+    make_bin = shutil.which("make") or shutil.which("mingw32-make")
+    if make_bin:
+        try:
+            result = subprocess.run(
+                [make_bin, "allocator_runner"], cwd=REPO_ROOT,
+                capture_output=True, text=True, timeout=90, check=False,
+            )
+            runner_path = _get_runner_path(config)
+            if result.returncode == 0 and runner_path.is_file():
+                return runner_path
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+
+    cxx_bin = shutil.which("g++") or shutil.which("clang++")
+    if cxx_bin:
+        target = REPO_ROOT / ("allocator_runner.exe" if sys.platform == "win32" else "allocator_runner")
+        sources = [
+            str(REPO_ROOT / "src" / src) for src in [
+                "runner.cpp", "allocator.cpp", "csv_utils.cpp",
+                "scoring.cpp", "explain_export.cpp", "allocation_policy.cpp"
+            ]
+        ]
+        cmd = [cxx_bin, "-std=c++17", "-O2", f"-I{REPO_ROOT / 'include'}", "-o", str(target)] + sources
+        try:
+            result = subprocess.run(cmd, cwd=REPO_ROOT, capture_output=True, text=True, timeout=90, check=False)
+            if result.returncode == 0 and target.is_file():
+                return target
+            detail = result.stderr.strip()[-1200:] or "Direct C++ compilation failed"
+            raise HTTPException(status_code=503, detail=f"Could not prepare the allocation engine: {detail}")
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise HTTPException(status_code=503, detail=f"Could not prepare the allocation engine: {exc}") from exc
+
+    platform_hint = (
+        "On Windows, please install MinGW-w64 (via MSYS2: https://www.msys2.org or 'winget install MSYS2.MSYS2' / 'choco install mingw') or run under WSL (Windows Subsystem for Linux)."
+        if sys.platform == "win32"
+        else "Please install build-essential / g++ or make."
+    )
+    raise HTTPException(
+        status_code=503,
+        detail=f"Allocation engine binary 'allocator_runner' was not found and no build tool (make, g++, clang++) was detected on PATH. {platform_hint}",
+    )
 
 def _validate_csv_pair(config: Settings, candidates_csv: str, companies_csv: str) -> dict:
-    _ensure_runner(config)
+    runner_path = _ensure_runner(config)
     with tempfile.TemporaryDirectory(prefix="sae-validate-") as temp:
         root = Path(temp)
         candidates_path = root / "candidates.csv"
@@ -125,7 +167,7 @@ def _validate_csv_pair(config: Settings, candidates_csv: str, companies_csv: str
         companies_path.write_text(companies_csv, encoding="utf-8")
         try:
             result = subprocess.run(
-                [str(config.engine_runner_path), "--validate-only", str(candidates_path), str(companies_path)],
+                [str(runner_path), "--validate-only", str(candidates_path), str(companies_path)],
                 cwd=REPO_ROOT, capture_output=True, text=True, timeout=30, check=False,
             )
         except (OSError, subprocess.TimeoutExpired) as exc:
@@ -145,7 +187,6 @@ def _validate_csv_pair(config: Settings, candidates_csv: str, companies_csv: str
             "preview_limit": 5,
             "rows_seen": {"candidates": candidate_rows, "companies": company_rows},
         }
-
 
 def demo_state_payload(app: FastAPI) -> dict:
     data: ExportData | None = app.state.data
@@ -194,29 +235,24 @@ def demo_state_payload(app: FastAPI) -> dict:
         "scoring_weights": data.candidates_export.scoring_weights,
     }
 
-
 class ChatRequest(BaseModel):
     candidate_id: str = Field(min_length=1, max_length=100)
     session_id: str | None = Field(default=None, max_length=100)
     message: str = Field(min_length=1)
     debug: bool = False
 
-
 class CandidateChatRequest(BaseModel):
     session_id: str | None = Field(default=None, max_length=100)
     message: str = Field(min_length=1)
-
 
 class LoginRequest(BaseModel):
     email: str = Field(min_length=1, max_length=255)
     password: str = Field(min_length=1, max_length=128)
     role: str = Field(default="candidate", pattern="^(candidate|admin)$")
 
-
 class PasswordChangeRequest(BaseModel):
     current_password: str = Field(min_length=1, max_length=128)
     new_password: str = Field(min_length=MIN_PASSWORD_LENGTH, max_length=128)
-
 
 class CreateAccountRequest(BaseModel):
     email: str = Field(min_length=3, max_length=255)
@@ -224,14 +260,11 @@ class CreateAccountRequest(BaseModel):
     display_name: str = Field(min_length=1, max_length=120)
     password: str = Field(min_length=MIN_PASSWORD_LENGTH, max_length=128)
 
-
 class ResetPasswordRequest(BaseModel):
     new_password: str = Field(min_length=MIN_PASSWORD_LENGTH, max_length=128)
 
-
 class AccountStatusRequest(BaseModel):
     active: bool
-
 
 class CandidateProfileUpdate(BaseModel):
     expected_profile_version: int | None = Field(default=None, ge=1)
@@ -243,11 +276,9 @@ class CandidateProfileUpdate(BaseModel):
     preferred_locations: list[str] = Field(max_length=40)
     sector_interests: list[str] = Field(max_length=40)
 
-
 class CandidatePreferencesUpdate(BaseModel):
     expected_profile_version: int | None = Field(default=None, ge=1)
     opportunity_ids: list[str] = Field(max_length=100)
-
 
 class OpportunityInput(BaseModel):
     id: str = Field(min_length=1, max_length=100)
@@ -258,17 +289,14 @@ class OpportunityInput(BaseModel):
     sector: str = Field(min_length=1, max_length=80)
     location: str = Field(min_length=1, max_length=120)
 
-
 class OpportunitiesUpdate(BaseModel):
     opportunities: list[OpportunityInput] = Field(min_length=1, max_length=1000)
     expected_version: int | None = Field(default=None, ge=0)
-
 
 class ReloadResponse(BaseModel):
     candidates: int
     companies: int
     status: str
-
 
 def create_app(config: Settings = settings) -> FastAPI:
     app = FastAPI(title="SAE Candidate Assistant", version="0.1.0")
@@ -646,9 +674,10 @@ def create_app(config: Settings = settings) -> FastAPI:
             output_path = root / "exports"
             candidates_path.write_text(candidates_csv, encoding="utf-8")
             companies_path.write_text(companies_csv, encoding="utf-8")
+            runner_path = _ensure_runner(config)
             try:
                 completed = subprocess.run(
-                    [str(config.engine_runner_path), str(candidates_path), str(companies_path),
+                    [str(runner_path), str(candidates_path), str(companies_path),
                      str(output_path), str(config.engine_policy_path)],
                     cwd=REPO_ROOT, capture_output=True, text=True, timeout=60, check=False,
                 )
@@ -779,9 +808,10 @@ def create_app(config: Settings = settings) -> FastAPI:
         output_path = root / "exports"
         candidates_path.write_text(body.candidates_csv, encoding="utf-8")
         companies_path.write_text(body.companies_csv, encoding="utf-8")
+        runner_path = _ensure_runner(config)
         try:
             result = subprocess.run(
-                [str(config.engine_runner_path), str(candidates_path), str(companies_path),
+                [str(runner_path), str(candidates_path), str(companies_path),
                  str(output_path), str(config.engine_policy_path)],
                 cwd=REPO_ROOT, capture_output=True, text=True, timeout=60, check=False,
             )
@@ -826,15 +856,35 @@ def create_app(config: Settings = settings) -> FastAPI:
     @app.get("/demo/scenarios")
     def demo_scenarios(request: Request):
         current_admin(request)
+        scenario_tool = REPO_ROOT / ("tools/phase3_scenarios.exe" if sys.platform == "win32" else "tools/phase3_scenarios")
+        alt_tool = REPO_ROOT / "tools/phase3_scenarios"
+        active_tool = scenario_tool if scenario_tool.is_file() else (alt_tool if alt_tool.is_file() else None)
+        if active_tool is None:
+            make_bin = shutil.which("make") or shutil.which("mingw32-make")
+            if make_bin:
+                try:
+                    subprocess.run([make_bin, "tools/phase3_scenarios"], cwd=REPO_ROOT, capture_output=True, text=True, timeout=90, check=False)
+                except (OSError, subprocess.TimeoutExpired):
+                    pass
+            if not scenario_tool.is_file() and not alt_tool.is_file():
+                cxx_bin = shutil.which("g++") or shutil.which("clang++")
+                if cxx_bin:
+                    try:
+                        subprocess.run(
+                            [cxx_bin, "-std=c++17", "-O2", f"-I{REPO_ROOT / 'include'}", "-o", str(scenario_tool),
+                             str(REPO_ROOT / "tools/phase3_scenarios.cpp"), str(REPO_ROOT / "src/allocator.cpp"),
+                             str(REPO_ROOT / "src/scoring.cpp"), str(REPO_ROOT / "src/allocation_policy.cpp")],
+                            cwd=REPO_ROOT, capture_output=True, text=True, timeout=90, check=False,
+                        )
+                    except (OSError, subprocess.TimeoutExpired):
+                        pass
+            active_tool = scenario_tool if scenario_tool.is_file() else (alt_tool if alt_tool.is_file() else None)
+            if active_tool is None:
+                raise HTTPException(status_code=503, detail="Scenario tool binary not found. Please compile tools/phase3_scenarios.")
+
         try:
-            built = subprocess.run(
-                ["make", "tools/phase3_scenarios"], cwd=REPO_ROOT,
-                capture_output=True, text=True, timeout=90, check=False,
-            )
-            if built.returncode != 0:
-                raise HTTPException(status_code=503, detail=built.stderr.strip()[-1200:] or "Scenario tool build failed")
             result = subprocess.run(
-                [str(REPO_ROOT / "tools" / "phase3_scenarios"), "400", "24", "25033"],
+                [str(active_tool), "400", "24", "25033"],
                 cwd=REPO_ROOT, capture_output=True, text=True, timeout=30, check=False,
             )
         except (OSError, subprocess.TimeoutExpired) as exc:
@@ -970,9 +1020,10 @@ def create_app(config: Settings = settings) -> FastAPI:
             candidates_path, companies_path, output_path = root / "candidates.csv", root / "opportunities.csv", root / "exports"
             candidates_path.write_text(candidates_csv, encoding="utf-8")
             companies_path.write_text(companies_csv, encoding="utf-8")
+            runner_path = _ensure_runner(config)
             try:
                 completed = subprocess.run(
-                    [str(config.engine_runner_path), str(candidates_path), str(companies_path),
+                    [str(runner_path), str(candidates_path), str(companies_path),
                      str(output_path), str(config.engine_policy_path)],
                     cwd=REPO_ROOT, capture_output=True, text=True, timeout=60, check=False,
                 )
@@ -1271,6 +1322,5 @@ def create_app(config: Settings = settings) -> FastAPI:
         return {"email": updated.email, "active": updated.active, "sessions_revoked": True}
 
     return app
-
 
 app = create_app()
