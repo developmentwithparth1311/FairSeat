@@ -8,7 +8,6 @@ from pathlib import Path
 import sqlite3
 import uuid
 
-
 def _items(value: str | None) -> list[str]:
     values = []
     seen = set()
@@ -18,7 +17,6 @@ def _items(value: str | None) -> list[str]:
             seen.add(item.casefold())
             values.append(item)
     return values
-
 
 class CandidateDataStore:
     """SQLite-backed canonical input data. Seed files are imported only once."""

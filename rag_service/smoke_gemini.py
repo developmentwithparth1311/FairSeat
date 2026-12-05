@@ -6,7 +6,6 @@ import sys
 from app.config import settings
 from app.llm import LLMError, create_llm
 
-
 def main() -> int:
     if os.getenv("SAE_LIVE_GEMINI") != "1":
         print("Live call not made. Set SAE_LIVE_GEMINI=1 to explicitly opt in.", file=sys.stderr)
@@ -26,7 +25,6 @@ def main() -> int:
     del answer
     print("Gemini connectivity check succeeded. No candidate data was sent.")
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

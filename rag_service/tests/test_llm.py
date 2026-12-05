@@ -3,7 +3,6 @@ import pytest
 
 from app.llm import GeminiLLM, LLMError, create_llm
 
-
 def test_provider_config_errors_are_friendly():
     with pytest.raises(LLMError, match="GEMINI_API_KEY"):
         create_llm("gemini", "", "model")
@@ -11,7 +10,6 @@ def test_provider_config_errors_are_friendly():
         create_llm("gemini", "secret-test-key", "")
     with pytest.raises(LLMError, match="Unsupported"):
         create_llm("unknown")
-
 
 def test_gemini_retries_transient_error_and_extracts_text(monkeypatch):
     responses = [

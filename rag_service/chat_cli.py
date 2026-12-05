@@ -5,7 +5,6 @@ import uuid
 
 import httpx
 
-
 def main() -> int:
     parser = argparse.ArgumentParser(description="Chat with the SAE candidate assistant")
     parser.add_argument("--candidate", required=True, help="Candidate ID from the SAE export")
@@ -96,7 +95,6 @@ def main() -> int:
                     for url in source.get("urls", []):
                         print(f"  {url}")
             print(payload.get("disclaimer", ""))
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

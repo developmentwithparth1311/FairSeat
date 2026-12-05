@@ -2,7 +2,6 @@ import json
 from pathlib import Path
 import pytest
 
-
 @pytest.fixture
 def export_dir(tmp_path: Path) -> Path:
     candidates = {

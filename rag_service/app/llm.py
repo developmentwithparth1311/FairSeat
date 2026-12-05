@@ -5,13 +5,10 @@ import time
 
 import httpx
 
-
 logger = logging.getLogger(__name__)
-
 
 class LLMError(RuntimeError):
     pass
-
 
 class MockLLM:
     """Deterministic, offline answerer used for demos and tests."""
@@ -121,7 +118,6 @@ class MockLLM:
             return "I found relevant SAE guidance in " + ", ".join(f"[{ref}]" for ref in knowledge_refs) + ". " + "The retrieved guide explains the allocation process and current cutoff values are specific to this run."
         return "I don't know based on the candidate facts and retrieved knowledge available here. Please check the official scheme website for scheme policy details."
 
-
 class GeminiLLM:
     """Minimal Gemini generateContent API client, using httpx only."""
 
@@ -179,7 +175,6 @@ class GeminiLLM:
                 raise LLMError("The language service could not be reached. Please try again later.") from exc
         raise LLMError("The language service could not complete the request.")
 
-
 class GroqLLM:
     """Minimal Groq chat-completions API client, using httpx only."""
 
@@ -223,7 +218,7 @@ class GroqLLM:
                 message = choices[0].get("message", {}) if choices else {}
                 text = message.get("content") or ""
                 if not isinstance(text, str) or not text.strip():
-                    # Fallback if a reasoning model put thoughts into reasoning and exhausted content
+
                     reasoning = message.get("reasoning") or ""
                     if isinstance(reasoning, str) and reasoning.strip():
                         text = reasoning.strip()
@@ -237,7 +232,6 @@ class GroqLLM:
                 logger.warning("Groq request failed after retry (%s)", type(exc).__name__)
                 raise LLMError("The language service could not be reached. Please try again later.") from exc
         raise LLMError("The language service could not complete the request.")
-
 
 def create_llm(provider: str, api_key: str = "", model: str = ""):
     if provider == "mock":

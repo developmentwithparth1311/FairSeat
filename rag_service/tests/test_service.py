@@ -25,7 +25,6 @@ from app.guardrails import (
 )
 from app.skills import SkillAnalyzer
 
-
 class LocalEmbedder:
     def encode(self, texts):
         vectors = np.zeros((len(texts), 256), dtype=np.float32)
@@ -34,7 +33,6 @@ class LocalEmbedder:
                 column = int.from_bytes(hashlib.sha256(token.strip(".,!?;:#()[]").encode()).digest()[:2], "little") % 256
                 vectors[row, column] += 1
         return vectors
-
 
 def authenticated_clients(config):
     """Return candidate and admin clients with isolated, persistent test credentials."""
@@ -75,7 +73,6 @@ def authenticated_clients(config):
         candidate.headers["Authorization"] = f"Bearer {response.json()['access_token']}"
     return candidate, admin, app
 
-
 def test_loader_and_unsupported_schema(export_dir):
     data = load_exports(export_dir)
     assert set(data.candidates) == {"C001"}
@@ -87,7 +84,6 @@ def test_loader_and_unsupported_schema(export_dir):
     path.write_text(json.dumps(company_data))
     with pytest.raises(ExportLoadError, match="schema_version"):
         load_exports(export_dir)
-
 
 def test_loader_accepts_v2_exports_with_allocation_trace(export_dir):
     candidate_path = export_dir / "candidates.json"
@@ -137,7 +133,6 @@ def test_loader_accepts_v2_exports_with_allocation_trace(export_dir):
     company_path.write_text(json.dumps(company_data))
     assert load_exports(export_dir).candidates_export.schema_version == 3
 
-
 def test_skill_aliases_unknowns_and_gap_tie_order(export_dir):
     data = load_exports(export_dir)
     analyzer = SkillAnalyzer(data)
@@ -149,13 +144,11 @@ def test_skill_aliases_unknowns_and_gap_tie_order(export_dir):
         {"skill": "git", "needed_by_companies": 1},
     ]
 
-
 def test_gap_includes_all_companies_in_sector(export_dir):
     gap = SkillAnalyzer(load_exports(export_dir)).skill_gap("C001", sector=" it ")
     assert {entry["skill"] for entry in gap["missing_ranked"]} == {
         "docker", "git", "javascript"
     }
-
 
 def test_explain_outcome_uses_exported_values(export_dir):
     explanation = SkillAnalyzer(load_exports(export_dir)).explain_outcome("C001")
@@ -163,7 +156,6 @@ def test_explain_outcome_uses_exported_values(export_dir):
     assert explanation["choices"][0]["points_short"] == 1.8
     assert explanation["choices"][0]["weakest_component"] == "location"
     assert explanation["choices"][1]["outcome"] == "lost_seat"
-
 
 def test_explain_matched_and_not_reached_are_taken_from_exports(export_dir):
     candidate_path = export_dir / "candidates.json"
@@ -179,7 +171,6 @@ def test_explain_matched_and_not_reached_are_taken_from_exports(export_dir):
     assert [choice["outcome"] for choice in explanation["choices"]] == [
         "lost_seat", "not_reached"
     ]
-
 
 def test_api_health_summary_gap_and_unknown_candidate(export_dir):
     config = Settings(export_dir=export_dir, kb_dir=export_dir / "kb",
@@ -198,7 +189,6 @@ def test_api_health_summary_gap_and_unknown_candidate(export_dir):
         "Access-Control-Request-Method": "POST",
     })
     assert cors.headers["access-control-allow-origin"] == "http://localhost:5173"
-
 
 def test_phase6_end_to_end_demo_to_frontend_and_scenarios(export_dir):
     """Exercise CSV input through the engine exports and the browser-facing API."""
@@ -261,7 +251,6 @@ def test_phase6_end_to_end_demo_to_frontend_and_scenarios(export_dir):
     assert report["seed"] == 25033
     assert report["synthetic"] is True
     assert {row["scenario"] for row in report["rows"]} >= {"baseline", "skills_emphasis"}
-
 
 def test_persistent_admin_allocation_candidate_refresh_and_reset(tmp_path):
     config = Settings(
@@ -361,7 +350,6 @@ def test_persistent_admin_allocation_candidate_refresh_and_reset(tmp_path):
     history = client.get("/admin/allocations/history", headers=admin).json()["history"]
     assert [item["run_id"] for item in history[:3]] == [rerun.json()["run_id"], first_rerun.json()["run_id"], published.json()["run_id"]]
 
-
 def test_prompt_contains_only_selected_candidate(export_dir):
     candidate_path = export_dir / "candidates.json"
     payload = json.loads(candidate_path.read_text())
@@ -382,7 +370,6 @@ def test_prompt_contains_only_selected_candidate(export_dir):
     assert prompt.index("KNOWLEDGE") < prompt.index("CHAT HISTORY")
     assert prompt.index("CHAT HISTORY") < prompt.index("NEW QUESTION")
 
-
 def test_guardrails_input_privacy_scope_and_number_tripwire():
     with pytest.raises(InputError, match="empty"):
         clean_message(" \n ")
@@ -398,7 +385,6 @@ def test_guardrails_input_privacy_scope_and_number_tripwire():
     assert unverified_numbers("Your score is 999", {"score": 74.3}, []) == ["999"]
     assert DISCLAIMER.startswith("This assistant gives guidance only.")
 
-
 def test_chat_advisory_privacy_scope_skill_gap_and_debug(export_dir):
     config = Settings(export_dir=export_dir, kb_dir=export_dir / "kb",
                       llm_provider="mock", llm_model="", llm_api_key="")
@@ -408,7 +394,6 @@ def test_chat_advisory_privacy_scope_skill_gap_and_debug(export_dir):
     assert empty.status_code == 409
     assert long.status_code == 409
     assert "after an allocation is published" in empty.json()["detail"]
-
 
 def test_chat_uses_missing_skill_guide_and_returns_source(export_dir):
     config = Settings(export_dir=export_dir, kb_dir=export_dir / "kb",
@@ -429,7 +414,6 @@ def test_chat_uses_missing_skill_guide_and_returns_source(export_dir):
     })
     assert response.status_code == 409
 
-
 def test_admin_routes_require_role_based_jwt(export_dir):
     config = Settings(export_dir=export_dir, kb_dir=export_dir / "kb",
                       llm_provider="mock", llm_model="", llm_api_key="")
@@ -437,7 +421,6 @@ def test_admin_routes_require_role_based_jwt(export_dir):
     assert candidate.post("/admin/reload").status_code == 403
     authorized = admin.post("/admin/reload")
     assert authorized.status_code == 200
-
 
 def test_password_change_revokes_tokens_and_account_survives_restart(export_dir):
     config = Settings(export_dir=export_dir, kb_dir=export_dir / "kb",
@@ -458,7 +441,6 @@ def test_password_change_revokes_tokens_and_account_survives_restart(export_dir)
     old_session = TestClient(app)
     assert old_session.get("/auth/me", headers={"Authorization": old_token}).status_code == 401
 
-
 def test_local_knowledge_index_builds_without_external_model(export_dir):
     config = Settings(export_dir=export_dir, kb_dir=export_dir / "kb",
                       llm_provider="mock", llm_model="", llm_api_key="")
@@ -466,7 +448,6 @@ def test_local_knowledge_index_builds_without_external_model(export_dir):
     health = TestClient(app).get("/health").json()
     assert health["retrieval_mode"] == "offline-hashing"
     assert health["kb_chunks"] > 0
-
 
 def test_allocator_can_create_reset_and_disable_candidate_account(export_dir):
     candidate_path = export_dir / "candidates.json"
@@ -509,7 +490,6 @@ def test_allocator_can_create_reset_and_disable_candidate_account(export_dir):
         "Authorization": f"Bearer {token}",
     }).status_code == 401
 
-
 def test_real_candidate_allocation_is_off_by_default(export_dir):
     config = Settings(export_dir=export_dir, kb_dir=export_dir / "kb",
                       llm_provider="mock", llm_model="", llm_api_key="")
@@ -522,7 +502,6 @@ def test_real_candidate_allocation_is_off_by_default(export_dir):
     assert response.status_code == 403
     assert "Real candidate data is disabled" in response.json()["detail"]
 
-
 def test_health_discloses_provider_without_secrets(export_dir):
     config = Settings(export_dir=export_dir, kb_dir=export_dir / "kb",
                       llm_provider="gemini", llm_model="gemini-test",
@@ -533,7 +512,6 @@ def test_health_discloses_provider_without_secrets(export_dir):
     assert health["llm_provider_ready"] is True
     assert "Google" in health["privacy_notice"]
     assert "secret-test-key" not in str(health)
-
 
 def test_unverified_generated_numbers_are_suppressed(export_dir):
     config = Settings(export_dir=export_dir, kb_dir=export_dir / "kb",
@@ -549,7 +527,6 @@ def test_unverified_generated_numbers_are_suppressed(export_dir):
         "candidate_id": "C001", "message": "How did my result work?", "debug": True
     })
     assert response.status_code == 409
-
 
 def test_mock_cites_verified_policy_fact(export_dir):
     config = Settings(export_dir=export_dir, kb_dir=export_dir / "kb",
@@ -574,7 +551,6 @@ def test_mock_cites_verified_policy_fact(export_dir):
     })
     assert response.status_code == 409
 
-
 def test_non_loopback_peer_is_blocked(export_dir):
     app = create_app(Settings(export_dir=export_dir, kb_dir=export_dir / "kb",
                               llm_provider="mock", llm_model="", llm_api_key=""))
@@ -586,7 +562,6 @@ def test_non_loopback_peer_is_blocked(export_dir):
 
     response = asyncio.run(request_from_remote_peer())
     assert response.status_code == 403
-
 
 def test_chunked_request_body_limit_applies_without_content_length(export_dir):
     app = create_app(Settings(export_dir=export_dir, kb_dir=export_dir / "kb",
@@ -604,7 +579,6 @@ def test_chunked_request_body_limit_applies_without_content_length(export_dir):
     response = asyncio.run(send_chunked_body())
     assert response.status_code == 413
 
-
 def test_chat_rate_limit(export_dir):
     config = Settings(export_dir=export_dir, kb_dir=export_dir / "kb",
                       llm_provider="mock", llm_model="", llm_api_key="")
@@ -618,7 +592,6 @@ def test_chat_rate_limit(export_dir):
         "candidate_id": "C001", "message": "How did my allocation turn out?"
     })
     assert limited.status_code == 429
-
 
 def test_mock_explains_matched_candidate_missing_first_choice(export_dir):
     path = export_dir / "candidates.json"
@@ -638,7 +611,6 @@ def test_mock_explains_matched_candidate_missing_first_choice(export_dir):
     answer = MockLLM().generate("system", messages)
     assert "first choice was One" in answer
     assert "74.3" in answer and "76.1" in answer and "1.8" in answer
-
 
 def test_mock_uses_retrieved_beginner_steps_and_citation(export_dir):
     data = load_exports(export_dir)

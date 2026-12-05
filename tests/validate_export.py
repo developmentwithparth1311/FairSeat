@@ -1,7 +1,6 @@
 import json
 from pathlib import Path
 
-
 root = Path("tests/export_fixture")
 candidates = json.loads((root / "candidates.json").read_text())
 companies = json.loads((root / "companies.json").read_text())

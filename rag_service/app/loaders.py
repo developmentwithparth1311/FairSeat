@@ -4,7 +4,6 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-
 class ScoreBreakdown(BaseModel):
     model_config = ConfigDict(extra="forbid")
     skills: float
@@ -13,7 +12,6 @@ class ScoreBreakdown(BaseModel):
     location: float
     total: float
 
-
 class Allocation(BaseModel):
     model_config = ConfigDict(extra="forbid")
     status: Literal["matched", "unmatched"]
@@ -21,7 +19,6 @@ class Allocation(BaseModel):
     preference_rank: int | None = None
     score: float | None = None
     reason_code: str | None = None
-
 
 class TopChoice(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -35,7 +32,6 @@ class TopChoice(BaseModel):
     reason_code: str | None = None
     company_cutoff_score: float | None = None
 
-
 class AllocationTraceEvent(BaseModel):
     model_config = ConfigDict(extra="forbid")
     sequence: int
@@ -45,7 +41,6 @@ class AllocationTraceEvent(BaseModel):
     score: float
     displaced_candidate_id: str | None = None
     reason_code: str
-
 
 class Candidate(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -61,7 +56,6 @@ class Candidate(BaseModel):
     allocation: Allocation
     top_choices: list[TopChoice] = Field(default_factory=list)
 
-
 class CandidateExport(BaseModel):
     model_config = ConfigDict(extra="forbid")
     schema_version: int
@@ -76,7 +70,6 @@ class CandidateExport(BaseModel):
     operation_counts: dict[str, int] = Field(default_factory=dict)
     allocation_trace: list[AllocationTraceEvent] = Field(default_factory=list)
 
-
 class Company(BaseModel):
     model_config = ConfigDict(extra="forbid")
     id: str
@@ -89,12 +82,10 @@ class Company(BaseModel):
     location: str
     cutoff_score: float | None = None
 
-
 class CompanyExport(BaseModel):
     model_config = ConfigDict(extra="forbid")
     schema_version: int
     companies: list[Company]
-
 
 class ExportData(BaseModel):
     candidates_export: CandidateExport
@@ -108,10 +99,8 @@ class ExportData(BaseModel):
     def companies(self) -> dict[str, Company]:
         return {company.id: company for company in self.companies_export.companies}
 
-
 class ExportLoadError(ValueError):
     """Raised when generated SAE exports are missing or invalid."""
-
 
 def _read_json(path: Path) -> Any:
     try:
@@ -120,7 +109,6 @@ def _read_json(path: Path) -> Any:
         raise ExportLoadError(f"Required SAE export not found: {path}") from exc
     except json.JSONDecodeError as exc:
         raise ExportLoadError(f"Invalid JSON in {path}: {exc.msg}") from exc
-
 
 def load_exports(export_dir: Path) -> ExportData:
     candidate_path = export_dir / "candidates.json"

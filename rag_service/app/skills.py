@@ -5,7 +5,6 @@ from pathlib import Path
 
 from .loaders import Candidate, ExportData
 
-
 DEFAULT_ALIASES = {
     "ml": "machine learning",
     "js": "javascript",
@@ -13,7 +12,6 @@ DEFAULT_ALIASES = {
     "c plus plus": "c++",
     "py": "python",
 }
-
 
 class SkillAnalyzer:
     def __init__(self, data: ExportData, alias_path: Path | None = None):

@@ -7,7 +7,6 @@ from typing import Any
 
 import numpy as np
 
-
 @dataclass
 class Chunk:
     text: str
@@ -16,7 +15,6 @@ class Chunk:
     section: str
     type: str
     chunk_id: str
-
 
 class SentenceTransformerEmbedder:
     def __init__(self, model_name: str):
@@ -28,7 +26,6 @@ class SentenceTransformerEmbedder:
 
     def encode(self, texts: list[str]) -> np.ndarray:
         return np.asarray(self.model.encode(texts, normalize_embeddings=True), dtype=np.float32)
-
 
 class LocalHashingEmbedder:
     """Deterministic feature hashing for an offline, dependency-light RAG index."""
@@ -48,7 +45,6 @@ class LocalHashingEmbedder:
                 vectors[row, column] += 1.0
         return vectors
 
-
 def _doc_type(path: str) -> str:
     lowered = path.lower()
     if lowered.startswith("companies/"):
@@ -58,7 +54,6 @@ def _doc_type(path: str) -> str:
     if "scheme_faq" in lowered:
         return "faq"
     return "process"
-
 
 def chunk_markdown(text: str, source_path: str, max_tokens: int = 400,
                    overlap_tokens: int = 50) -> list[Chunk]:
@@ -102,7 +97,6 @@ def chunk_markdown(text: str, source_path: str, max_tokens: int = 400,
                 break
     return chunks
 
-
 def company_documents(companies: Any) -> list[tuple[str, str]]:
     documents = []
     values = companies.values() if isinstance(companies, dict) else companies
@@ -120,7 +114,6 @@ def company_documents(companies: Any) -> list[tuple[str, str]]:
         documents.append((f"companies/{get('id')}.md", text))
     return documents
 
-
 def read_documents(kb_dir: Path, companies: Any) -> list[tuple[str, str]]:
     docs = []
     if kb_dir.exists():
@@ -128,7 +121,6 @@ def read_documents(kb_dir: Path, companies: Any) -> list[tuple[str, str]]:
             docs.append((path.relative_to(kb_dir).as_posix(), path.read_text(encoding="utf-8")))
     docs.extend(company_documents(companies))
     return docs
-
 
 def content_hash(documents: list[tuple[str, str]]) -> str:
     digest = hashlib.sha256()
@@ -138,7 +130,6 @@ def content_hash(documents: list[tuple[str, str]]) -> str:
         digest.update(text.encode())
         digest.update(b"\0")
     return digest.hexdigest()
-
 
 class KBIndex:
     def __init__(self, chunks: list[Chunk], vectors: np.ndarray, embedder: Any,

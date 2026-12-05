@@ -3,13 +3,11 @@ import re
 
 from .kb_index import Chunk, KBIndex
 
-
 @dataclass
 class RetrievedChunk:
     chunk: Chunk
     score: float
     label: str
-
 
 class Retriever:
     def __init__(self, index: KBIndex, company_names: list[str] | None = None,

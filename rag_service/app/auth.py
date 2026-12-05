@@ -11,7 +11,6 @@ import secrets
 import sqlite3
 import time
 
-
 JWT_ISSUER = "sae-local-demo"
 JWT_AUDIENCE = "sae-portal"
 JWT_LIFETIME_SECONDS = 60 * 60
@@ -25,7 +24,6 @@ SEED_CANDIDATES = (
 )
 SEED_ADMIN = ("admin@sae.demo", "SAE Demo Administrator", "AdminPass123!")
 
-
 @dataclass(frozen=True)
 class Account:
     email: str
@@ -37,12 +35,10 @@ class Account:
     token_version: int
     active: bool
 
-
 def hash_password(password: str, salt: bytes | None = None) -> tuple[bytes, bytes]:
     active_salt = salt or secrets.token_bytes(16)
     digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), active_salt, PASSWORD_ITERATIONS)
     return active_salt, digest
-
 
 class AccountStore:
     """Small SQLite store for local candidate/admin accounts."""
@@ -157,11 +153,9 @@ class AccountStore:
             )
         return self.get(email)
 
-
 def verify_password(password: str, account: Account) -> bool:
     _, supplied = hash_password(password, account.salt)
     return account.active and hmac.compare_digest(supplied, account.password_digest)
-
 
 def load_or_create_jwt_secret(configured: str, path: Path) -> bytes:
     if configured:
@@ -183,14 +177,11 @@ def load_or_create_jwt_secret(configured: str, path: Path) -> bytes:
         stream.write(secret)
     return secret
 
-
 def _b64encode(value: bytes) -> str:
     return base64.urlsafe_b64encode(value).rstrip(b"=").decode("ascii")
 
-
 def _b64decode(value: str) -> bytes:
     return base64.b64decode(value + "=" * (-len(value) % 4), altchars=b"-_", validate=True)
-
 
 def issue_access_token(email: str, role: str, token_version: int, secret: bytes,
                        now: int | None = None) -> tuple[str, int]:
@@ -210,7 +201,6 @@ def issue_access_token(email: str, role: str, token_version: int, secret: bytes,
     signing_input = f"{_b64encode(json.dumps(header, separators=(',', ':')).encode())}.{_b64encode(json.dumps(payload, separators=(',', ':')).encode())}"
     signature = hmac.new(secret, signing_input.encode("ascii"), hashlib.sha256).digest()
     return f"{signing_input}.{_b64encode(signature)}", JWT_LIFETIME_SECONDS
-
 
 def verify_access_token(token: str, secret: bytes, now: int | None = None) -> dict | None:
     if len(token) > 4096:

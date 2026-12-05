@@ -3,14 +3,11 @@ import re
 import unicodedata
 from decimal import Decimal, InvalidOperation
 
-
 logger = logging.getLogger(__name__)
 DISCLAIMER = "This assistant gives guidance only. Final allocation decisions are made by the official process."
 
-
 class InputError(ValueError):
     pass
-
 
 def clean_message(message: str, max_length: int = 1000) -> str:
     cleaned = "".join(" " if unicodedata.category(ch) == "Cc" else ch for ch in message)
@@ -20,7 +17,6 @@ def clean_message(message: str, max_length: int = 1000) -> str:
     if len(cleaned) > max_length:
         raise InputError(f"Message must be {max_length} characters or fewer.")
     return cleaned
-
 
 def asks_for_other_candidate(message: str, current_candidate_id: str) -> bool:
     normalized_current = current_candidate_id.upper()
@@ -34,7 +30,6 @@ def asks_for_other_candidate(message: str, current_candidate_id: str) -> bool:
     return any(re.sub(r"^C", "", item) not in {re.sub(r"^C", "", x) for x in normalized_forms}
                for item in mentioned)
 
-
 def is_out_of_scope(message: str, known_skills: set[str] | None = None) -> bool:
     lowered = message.lower()
     coding_request = re.search(r"\b(write|debug|fix|review|generate)\b.{0,30}\b(code|script|function|program|bug)\b", lowered)
@@ -47,7 +42,6 @@ def is_out_of_scope(message: str, known_skills: set[str] | None = None) -> bool:
     if allocation_terms:
         return False
     return not any(skill.lower() in lowered for skill in (known_skills or set()))
-
 
 def unverified_numbers(answer: str, facts: dict, retrieved: list) -> list[str]:
     safe_text = re.sub(r"\[KB-\d+\]", "", answer)

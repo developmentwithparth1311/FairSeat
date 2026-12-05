@@ -6,7 +6,6 @@ import numpy as np
 from app.kb_index import KBIndex, chunk_markdown
 from app.retriever import Retriever
 
-
 class LocalWordEmbedder:
     """Small deterministic lexical embedder for offline retrieval tests."""
 
@@ -18,7 +17,6 @@ class LocalWordEmbedder:
                 vectors[row, column] += 1.0
         return vectors
 
-
 def test_chunker_keeps_heading_metadata_and_respects_size():
     text = "# Docker\n\n## What it is\n" + "container runtime basics " * 25
     chunks = chunk_markdown(text, "skills/docker.md", max_tokens=12, overlap_tokens=3)
@@ -27,7 +25,6 @@ def test_chunker_keeps_heading_metadata_and_respects_size():
     assert all(chunk.section == "What it is" for chunk in chunks)
     assert all(len(chunk.text.split()) <= 12 for chunk in chunks)
     assert all(chunk.type == "skill" for chunk in chunks)
-
 
 def test_retriever_finds_skill_document_and_persists_cache(tmp_path: Path):
     kb = tmp_path / "kb"
@@ -48,7 +45,6 @@ def test_retriever_finds_skill_document_and_persists_cache(tmp_path: Path):
     assert retrieved[0].chunk.type == "skill"
     reloaded = KBIndex.build_or_load(kb, [], index_dir, embedder=embedder, model_name="offline-test")
     assert reloaded.chunks[0].chunk_id == index.chunks[0].chunk_id
-
 
 def test_company_documents_have_company_metadata():
     from app.kb_index import company_documents
