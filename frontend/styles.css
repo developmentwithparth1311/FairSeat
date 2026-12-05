@@ -5,55 +5,48 @@
   --forest: #183b32;
   --forest-2: #285749;
 
-  /* Luminous Teal-to-Aqua Mesh Gradient Canvas with Organic Ambient Lighting */
   --bg-gradient: radial-gradient(circle at 10% 12%, rgba(186, 242, 255, 0.48) 0%, transparent 45%),
                  radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.42) 0%, transparent 42%),
                  radial-gradient(circle at 75% 85%, rgba(14, 165, 233, 0.38) 0%, transparent 48%),
                  radial-gradient(circle at 20% 90%, rgba(45, 212, 191, 0.32) 0%, transparent 40%),
                  linear-gradient(135deg, #093b52 0%, #115c78 24%, #1a7e9e 55%, #38a8c4 82%, #6cd0e4 100%);
 
-  /* Hyper-Realistic Glass Surface Tokens (Directional light wash + Specular edge) */
   --glass-surface: linear-gradient(135deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.46) 60%, rgba(255, 255, 255, 0.34) 100%);
   --glass-surface-hover: linear-gradient(135deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.55) 100%);
   --glass-surface-border: rgba(255, 255, 255, 0.62);
-  --glass-surface-shadow: 
+  --glass-surface-shadow:
     0 24px 50px -12px rgba(5, 30, 48, 0.20),
     0 6px 18px -2px rgba(5, 30, 48, 0.08),
     inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.90),
     inset 0 -1px 1px 0 rgba(10, 36, 50, 0.04);
   --glass-blur: blur(28px) saturate(180%) brightness(104%);
 
-  /* Dark-Tinted Frosted Teal Sidebar Glass */
   --glass-sidebar: linear-gradient(150deg, rgba(14, 48, 68, 0.48) 0%, rgba(8, 30, 44, 0.38) 100%);
   --glass-sidebar-border: rgba(255, 255, 255, 0.22);
-  --glass-sidebar-shadow: 
+  --glass-sidebar-shadow:
     0 26px 60px -12px rgba(2, 16, 26, 0.42),
     0 6px 20px -2px rgba(2, 16, 26, 0.22),
     inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.34),
     inset 0 -1px 1px 0 rgba(0, 0, 0, 0.24);
   --glass-sidebar-blur: blur(32px) saturate(160%) brightness(96%);
 
-  /* Plain Translucent Nested Fills (NO backdrop-filter) */
   --nested-surface: rgba(255, 255, 255, 0.42);
   --nested-surface-hover: rgba(255, 255, 255, 0.65);
   --nested-border: rgba(255, 255, 255, 0.48);
   --nested-well: rgba(14, 46, 62, 0.04);
 
-  /* Primary Accents */
   --accent-cyan: #22B8F0;
   --accent-cyan-hover: #1AA6E0;
   --accent-cyan-soft: rgba(34, 184, 240, 0.16);
   --dark-pill: #0B1620;
   --dark-pill-hover: #162432;
 
-  /* Typography (WCAG AA High-Contrast on Glass Surfaces) */
-  --text-primary: #0A2433;       /* High contrast deep slate (> 7:1) */
-  --text-secondary: #2C4B5E;     /* Dark teal-slate (> 4.8:1) */
-  --text-muted: #4B6E82;         /* Accessible muted slate (>= 4.5:1) */
+  --text-primary: #0A2433;
+  --text-secondary: #2C4B5E;
+  --text-muted: #4B6E82;
   --text-white: #FFFFFF;
   --text-inverse-muted: #D1E7F0;
 
-  /* Semantic Palettes */
   --status-green: #10B981;
   --status-green-bg: rgba(16, 185, 129, 0.18);
   --status-amber: #F59E0B;
@@ -61,13 +54,11 @@
   --status-red: #EF4444;
   --status-red-bg: rgba(239, 68, 68, 0.18);
 
-  /* Radii */
   --radius-card: 22px;
   --radius-inner: 14px;
   --radius-pill: 999px;
   --radius-sidebar: 26px;
 
-  /* Font Families */
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -90,7 +81,6 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Ambient Caustic Lighting Blobs */
 body::before {
   content: "";
   position: fixed;
@@ -146,7 +136,6 @@ a { color: inherit; text-decoration: none; }
   box-shadow: 0 0 0 4px var(--accent-cyan-soft);
 }
 
-/* @supports Fallback for Non-Backdrop-Filter Browsers */
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   .floating-sidebar {
     background: #0f3d52 !important;
@@ -159,7 +148,6 @@ a { color: inherit; text-decoration: none; }
   }
 }
 
-/* App Shell Container */
 .app-shell {
   display: flex;
   min-height: 100vh;
@@ -171,9 +159,6 @@ a { color: inherit; text-decoration: none; }
   z-index: 1;
 }
 
-/* ---------------------------------------------------- */
-/* 1. Floating Inset Left Sidebar (Collapsible)         */
-/* ---------------------------------------------------- */
 .floating-sidebar {
   width: 250px;
   flex-shrink: 0;
@@ -245,7 +230,6 @@ a { color: inherit; text-decoration: none; }
   letter-spacing: 0.6px;
 }
 
-/* Sidebar Collapse Toggle Button */
 .sidebar-collapse-btn {
   width: 30px;
   height: 30px;
@@ -270,7 +254,6 @@ a { color: inherit; text-decoration: none; }
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Collapsed Sidebar State */
 .floating-sidebar.collapsed {
   width: 74px;
   padding: 24px 10px;
@@ -346,7 +329,6 @@ a { color: inherit; text-decoration: none; }
   font-size: 10px;
 }
 
-/* Tooltip on Collapsed Sidebar Nav Items */
 .floating-sidebar.collapsed [data-tooltip] {
   position: relative;
 }
@@ -454,7 +436,6 @@ a { color: inherit; text-decoration: none; }
   color: #0E5270;
 }
 
-/* Sidebar Bottom Status Widget */
 .sidebar-bottom {
   margin-top: 14px;
   padding-top: 14px;
@@ -497,9 +478,6 @@ a { color: inherit; text-decoration: none; }
   color: rgba(255, 255, 255, 0.6);
 }
 
-/* ---------------------------------------------------- */
-/* 2. Main Content Column & Topbar                      */
-/* ---------------------------------------------------- */
 .main-wrapper {
   flex: 1;
   min-width: 0;
@@ -508,7 +486,6 @@ a { color: inherit; text-decoration: none; }
   gap: 16px;
 }
 
-/* Floating Topbar */
 .floating-topbar {
   display: flex;
   align-items: center;
@@ -674,9 +651,6 @@ a { color: inherit; text-decoration: none; }
   color: var(--text-muted);
 }
 
-/* ---------------------------------------------------- */
-/* 3. Main Translucent Glass Container                  */
-/* ---------------------------------------------------- */
 .main-panel {
   flex: 1;
   background: var(--glass-surface);
@@ -689,7 +663,6 @@ a { color: inherit; text-decoration: none; }
   overflow: hidden;
 }
 
-/* Page Greeting Header */
 .dashboard-header {
   display: flex;
   align-items: flex-start;
@@ -717,7 +690,6 @@ a { color: inherit; text-decoration: none; }
   gap: 10px;
 }
 
-/* Button Variants */
 .button {
   min-height: 40px;
   display: inline-flex;
@@ -761,9 +733,6 @@ a { color: inherit; text-decoration: none; }
   transform: translateY(-1px);
 }
 
-/* ---------------------------------------------------- */
-/* 4. Overview Row 1: Charts (2/3 Bar & 1/3 Donut)      */
-/* ---------------------------------------------------- */
 .overview-charts-row {
   display: grid;
   grid-template-columns: minmax(0, 1.8fr) minmax(320px, 1fr);
@@ -787,7 +756,7 @@ a { color: inherit; text-decoration: none; }
 }
 .chart-card:hover {
   transform: translateY(-3px) scale(1.004);
-  box-shadow: 
+  box-shadow:
     0 28px 56px -10px rgba(5, 30, 48, 0.24),
     0 8px 24px -2px rgba(5, 30, 48, 0.12),
     inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 0.95);
@@ -813,7 +782,6 @@ a { color: inherit; text-decoration: none; }
   color: var(--text-muted);
 }
 
-/* Segmented Control Pill Group */
 .segmented-control {
   display: inline-flex;
   background: var(--nested-surface);
@@ -841,7 +809,6 @@ a { color: inherit; text-decoration: none; }
   box-shadow: 0 2px 8px rgba(11, 22, 32, 0.2);
 }
 
-/* SVG Chart Containers */
 .svg-chart-wrap {
   width: 100%;
   height: 200px;
@@ -856,7 +823,6 @@ a { color: inherit; text-decoration: none; }
   overflow: visible;
 }
 
-/* Donut Chart Legend & Central Metric */
 .donut-center-metric {
   position: absolute;
   top: 50%;
@@ -912,7 +878,6 @@ a { color: inherit; text-decoration: none; }
   flex-shrink: 0;
 }
 
-/* Chart Empty / Placeholder State */
 .chart-empty-state {
   display: flex;
   flex-direction: column;
@@ -941,9 +906,6 @@ a { color: inherit; text-decoration: none; }
   max-width: 280px;
 }
 
-/* ---------------------------------------------------- */
-/* 5. Overview Row 2 & 3: 8 KPI Stat Cards Grid         */
-/* ---------------------------------------------------- */
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -967,7 +929,7 @@ a { color: inherit; text-decoration: none; }
 }
 .kpi-card:hover {
   transform: translateY(-3px) scale(1.008);
-  box-shadow: 
+  box-shadow:
     0 24px 50px -8px rgba(5, 30, 48, 0.22),
     0 6px 18px -2px rgba(5, 30, 48, 0.10),
     inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 0.95);
@@ -1036,9 +998,6 @@ a { color: inherit; text-decoration: none; }
   margin-top: 4px;
 }
 
-/* ---------------------------------------------------- */
-/* 6. Translucent Glass Tables & Results Section        */
-/* ---------------------------------------------------- */
 .results-section {
   margin-top: 26px;
 }
@@ -1068,7 +1027,6 @@ a { color: inherit; text-decoration: none; }
   margin-bottom: 20px;
 }
 
-/* Horizontal Scrolling Table Container */
 .table-scroll-container, .table-wrap {
   width: 100%;
   overflow-x: auto;
@@ -1175,7 +1133,6 @@ tbody tr.selected {
   color: var(--text-primary);
 }
 
-/* Choice Cards */
 .choice-list {
   display: grid;
   gap: 10px;
@@ -1213,9 +1170,6 @@ tbody tr.selected {
   color: var(--text-secondary);
 }
 
-/* ---------------------------------------------------- */
-/* 7. Candidate Portal Specific Styles                  */
-/* ---------------------------------------------------- */
 .candidate-welcome-card {
   display: flex;
   align-items: center;
@@ -1305,7 +1259,6 @@ select:focus {
   grid-column: 1 / -1;
 }
 
-/* Preference Reordering List */
 .preference-list {
   list-style: none;
   padding: 0;
@@ -1351,7 +1304,6 @@ select:focus {
   color: var(--accent-cyan);
 }
 
-/* AI Assistant Chat */
 .candidate-chat-card {
   display: flex;
   flex-direction: column;
@@ -1371,9 +1323,33 @@ select:focus {
   border-radius: 16px;
   font-size: 13px;
   line-height: 1.5;
-  white-space: pre-wrap;
+  white-space: normal;
   word-break: break-word;
 }
+.chat-bubble.assistant > :first-child { margin-top: 0; }
+.chat-bubble.assistant > :last-child { margin-bottom: 0; }
+.chat-markdown p { margin: 0 0 9px; }
+.chat-markdown h1,
+.chat-markdown h2,
+.chat-markdown h3 { margin: 12px 0 6px; color: inherit; line-height: 1.3; }
+.chat-markdown h1 { font-size: 1.16em; }
+.chat-markdown h2 { font-size: 1.1em; }
+.chat-markdown h3 { font-size: 1.04em; }
+.chat-markdown strong { color: inherit; font-weight: 750; }
+.chat-markdown em { font-style: italic; }
+.chat-markdown ul,
+.chat-markdown ol { margin: 4px 0 10px; padding-left: 22px; }
+.chat-markdown li { margin: 3px 0; padding-left: 2px; }
+.chat-markdown blockquote { margin: 8px 0; padding: 6px 10px; border-left: 3px solid var(--accent-cyan); color: var(--text-muted); background: rgba(122, 193, 214, .06); }
+.chat-markdown code { padding: 1px 5px; border-radius: 5px; background: rgba(127, 164, 190, .14); font: .92em var(--font-mono); }
+.chat-markdown a { color: var(--accent-cyan); text-decoration: underline; text-underline-offset: 2px; }
+.chat-citation { display: inline-block; margin: 0 1px; padding: 0 5px; border: 1px solid rgba(123, 214, 229, .2); border-radius: 5px; color: #9fe0e5; background: rgba(112, 201, 216, .08); font: 600 .86em var(--font-mono); white-space: nowrap; }
+.chat-table-wrap { max-width: 100%; margin: 8px 0 11px; overflow-x: auto; border: 1px solid var(--nested-border); border-radius: 9px; }
+.chat-markdown table { width: 100%; border-collapse: collapse; font-size: .92em; }
+.chat-markdown th,
+.chat-markdown td { min-width: 74px; padding: 6px 8px; border-bottom: 1px solid var(--nested-border); text-align: left; vertical-align: top; }
+.chat-markdown th { color: #e6f3f7; background: rgba(123, 214, 229, .09); font-weight: 700; }
+.chat-markdown tr:last-child td { border-bottom: 0; }
 .chat-bubble.user {
   align-self: flex-end;
   background: var(--dark-pill);
@@ -1415,9 +1391,6 @@ select:focus {
   resize: none;
 }
 
-/* ---------------------------------------------------- */
-/* 8. Role Choice & Modal Forms                         */
-/* ---------------------------------------------------- */
 .role-choice {
   max-width: 520px;
   margin: 60px auto;
@@ -1437,7 +1410,6 @@ select:focus {
   margin-top: 24px;
 }
 
-/* Signed-out landing: animated light ribbon inspired by the Wayglim reference. */
 .role-choice.card {
   width: min(100%, 1040px);
   max-width: 1040px;
@@ -1596,7 +1568,6 @@ select:focus {
   margin-top: 18px;
 }
 
-/* Demo Profiles Quick-Select */
 .demo-profile-list {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1627,7 +1598,6 @@ select:focus {
   color: var(--text-muted);
 }
 
-/* Toast Notifications */
 .toast {
   position: fixed;
   bottom: 24px;
@@ -1653,9 +1623,6 @@ select:focus {
   background: var(--status-red);
 }
 
-/* ---------------------------------------------------- */
-/* 9. Responsive Layout Adjustments                     */
-/* ---------------------------------------------------- */
 @media (max-width: 1200px) {
   .kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1699,9 +1666,6 @@ select:focus {
   }
 }
 
-/* ---------------------------------------------------- */
-/* 10. Motion & Reduced Motion Settings                 */
-/* ---------------------------------------------------- */
 @keyframes glassFadeUp {
   from {
     opacity: 0;
@@ -1725,7 +1689,6 @@ select:focus {
   }
 }
 
-/* Public FairSeat experience */
 body:has(.marketing-site:not([hidden])), body:has(.auth-screen:not([hidden])) { background: #070b12; }
 .marketing-site, .auth-screen {
   --site-ink: #eef5fa;
@@ -1861,7 +1824,6 @@ body:has(.marketing-site:not([hidden])), body:has(.auth-screen:not([hidden])) { 
 @media (max-width: 900px) { .site-main { padding:0 25px; }.public-hero { min-height:740px; padding-inline:30px; }.hero-content { align-items:flex-start; flex-direction:column; }.hero-note { margin-top:2px; }.feature-large { grid-row:span 1; }.feature-wide { grid-column:span 6; }.auth-layout { gap:40px; }.site-nav-links { gap:18px; } }
 @media (max-width: 640px) { .site-nav-wrap { inset:10px 0 auto; padding:0 12px; }.site-nav { min-height:58px; padding:6px 7px 6px 12px; }.site-brand { min-width:0; }.brand-mark { width:34px; height:34px; }.site-nav-links { display:none; }.nav-signin { min-height:39px; padding:0 14px; gap:8px; }.mobile-menu-toggle { display:none; }.site-main { padding:0 14px; }.public-hero { min-height:790px; min-height:calc(100svh - 4px); padding:115px 5px 96px; align-items:center; }.hero-content { gap:22px; }.hero-copy h1 { font-size:clamp(42px,12vw,64px); }.hero-description { max-width:450px; font-size:13px; }.hero-actions { flex-direction:column; align-items:flex-start; }.hero-proof { gap:10px 14px; margin-top:27px; font-size:9px; }.hero-note { display:none; }.hero-bottom-meta { left:19px; right:19px; bottom:18px; font-size:7px; }.hero-bottom-meta span:last-child { display:none; }.trust-strip { grid-template-columns:1fr 1fr; }.trust-strip > div { min-height:65px; justify-content:flex-start; padding-left:15px; font-size:8px; }.trust-strip > div:nth-child(2) { border-right:0; }.trust-strip > div:nth-child(-n+2) { border-bottom:1px solid var(--site-line); }.section-heading-row { align-items:flex-start; flex-direction:column; gap:14px; }.section-heading-row h2 { font-size:39px; }.section-heading-row > p { max-width:500px; }.site-section { padding:72px 0; }.feature-grid { display:flex; flex-direction:column; }.feature-visual,.feature-large .feature-visual { min-height:200px; }.feature-wide { display:block; }.feature-wide .feature-copy { padding:22px 25px 27px; }.process-track { grid-template-columns:1fr 1fr; row-gap:28px; }.process-track article:not(:last-child) { margin-right:12px; }.demo-content { grid-template-columns:1fr; gap:25px; padding:25px 18px; }.demo-result-card { max-width:420px; }.demo-tab { padding:0 8px; font-size:8px; }.demo-bottom { padding:12px 16px; font-size:8px; }.demo-window-top { grid-template-columns:1fr auto; }.demo-window-top > span:nth-child(2) { justify-self:end; }.demo-live { display:none; }.site-cta { align-items:flex-start; flex-direction:column; margin:52px 0; padding:26px 21px; }.site-footer { align-items:flex-start; flex-wrap:wrap; padding:22px 18px; }.site-footer > span { order:3; width:100%; }.auth-screen { padding:13px 18px 18px; }.auth-nav { min-height:47px; }.auth-back-home span { display:none; }.auth-layout { display:flex; flex-direction:column; align-items:stretch; justify-content:center; gap:22px; margin:24px auto; }.auth-story h1 { font-size:44px; }.auth-story > p:not(.eyebrow-light) { margin-top:11px; font-size:11px; }.auth-story-rule,.auth-story > small { display:none; }.auth-story .eyebrow-light { margin-bottom:11px; font-size:8px; }.auth-panel { padding:23px 19px; border-radius:18px; }.auth-panel h2 { font-size:20px; }.auth-panel .auth-card { margin-top:13px; } }
 
-/* Signed-in workspaces share the landing page's midnight glass palette. */
 body:has(#app-shell:not([hidden])) {
   background:
     radial-gradient(ellipse at 82% 9%, rgba(53, 104, 142, .18), transparent 36%),
@@ -2035,7 +1997,6 @@ body:has(#app-shell:not([hidden]))::after {
   body:has(#app-shell:not([hidden])) { background-color: #070b12; }
 }
 
-/* Candidate allocation replay and private preference scenarios */
 #app-shell .candidate-replay-card,
 #app-shell .candidate-simulator-card { margin: 16px 0; padding: clamp(18px, 3vw, 26px); }
 .replay-run-badge,

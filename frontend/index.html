@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/styles.css?v=scenario-drag-v1" />
+    <link rel="stylesheet" href="/static/styles.css?v=chat-markdown-v2" />
   </head>
   <body>
     <a class="skip-link" href="#home">Skip to content</a>
@@ -74,7 +74,7 @@
     </section>
 
     <div id="app-shell" class="app-shell" hidden>
-      <!-- 1. Floating Inset Left Sidebar -->
+      
       <aside class="floating-sidebar" id="app-sidebar" aria-label="Main Navigation">
         <div>
           <div class="sidebar-brand">
@@ -92,7 +92,7 @@
             </button>
           </div>
 
-          <!-- Navigation Links (Admin Mode) -->
+          
           <nav class="sidebar-nav tabs" id="admin-sidebar-nav" aria-label="Workspace views">
             <div class="sidebar-nav-group">
               <span class="sidebar-group-label">WORKSPACE</span>
@@ -151,7 +151,7 @@
             </div>
           </nav>
 
-          <!-- Navigation Links (Candidate Mode) -->
+          
           <nav class="sidebar-nav" id="candidate-sidebar-nav" aria-label="Candidate portal views" hidden>
             <div class="sidebar-nav-group">
               <span class="sidebar-group-label">MY APPLICATION</span>
@@ -192,7 +192,7 @@
           </nav>
         </div>
 
-        <!-- Sidebar Bottom Real-Data Status Card -->
+        
         <div class="sidebar-bottom">
           <div class="sidebar-status-card" id="sidebar-status-widget">
             <div class="status-card-header">
@@ -207,9 +207,9 @@
         </div>
       </aside>
 
-      <!-- 2. Main Content Wrapper -->
+      
       <div class="main-wrapper">
-        <!-- Floating Top Bar -->
+        
         <header class="floating-topbar">
           <div class="topbar-left-actions">
             <button id="sidebar-toggle-topbar" class="sidebar-toggle-topbar" type="button" aria-label="Toggle sidebar" title="Toggle sidebar (Shortcut: [ )">
@@ -241,9 +241,9 @@
           </div>
         </header>
 
-        <!-- Main Glass Container -->
+        
         <main id="main" class="main-panel">
-          <!-- Page Greeting Header -->
+          
           <div class="dashboard-header" id="dashboard-greeting-header">
             <div>
               <h1 class="greeting-title" id="dashboard-greeting">Good afternoon, Allocator</h1>
@@ -260,8 +260,8 @@
             </div>
           </div>
 
-          <!-- Role Selection Screen (When not signed in) -->
-          <!-- Legacy Input Card (Preserved for compatibility) -->
+          
+          
           <section class="card input-card" aria-labelledby="input-heading" hidden>
             <div class="section-heading">
               <div><p class="sidebar-group-label">INPUT</p><h2 id="input-heading">Candidate and opportunity data</h2></div>
@@ -290,11 +290,11 @@
             </div>
           </section>
 
-          <!-- ============================================== -->
-          <!-- 3.1 ADMIN WORKSPACE VIEW                        -->
-          <!-- ============================================== -->
+          
+          
+          
           <section id="workspace-view" class="view" hidden>
-            <!-- Admin Login Panel -->
+            
             <div id="admin-login-panel" class="card auth-card admin-login-card">
               <button class="auth-form-back" type="button" data-back-roles>← All sign-in options</button>
               <div class="auth-intro">
@@ -311,9 +311,9 @@
               <p id="admin-login-message" class="validation-message" role="status" aria-live="polite"></p>
             </div>
 
-            <!-- Allocator Workspace Wrapper -->
+            
             <div id="allocator-workspace" hidden>
-              <!-- Admin Overview Panel -->
+              
               <section id="admin-overview-panel" class="admin-overview-card" aria-labelledby="admin-overview-heading">
                 <div class="section-heading" style="margin-bottom: 20px;">
                   <div>
@@ -323,9 +323,9 @@
                   <span id="admin-allocation-status" class="dataset-badge">Loading current state…</span>
                 </div>
 
-                <!-- NEW ROW 1: Wide Bar Chart & Donut Chart -->
+                
                 <div class="overview-charts-row" id="overview-charts-row">
-                  <!-- Wide Chart Card (~2/3) -->
+                  
                   <div class="chart-card" id="overview-bar-chart-card">
                     <div class="chart-header">
                       <div>
@@ -339,11 +339,11 @@
                       </div>
                     </div>
                     <div class="svg-chart-wrap" id="bar-chart-container" aria-live="polite">
-                      <!-- Rendered dynamically by app.js -->
+                      
                     </div>
                   </div>
 
-                  <!-- Donut Chart Card (~1/3) -->
+                  
                   <div class="chart-card" id="overview-donut-chart-card">
                     <div class="chart-header">
                       <div>
@@ -352,23 +352,23 @@
                       </div>
                     </div>
                     <div class="svg-chart-wrap" id="donut-chart-container" aria-live="polite">
-                      <!-- Rendered dynamically by app.js -->
+                      
                     </div>
                     <div class="chart-legend" id="donut-legend">
-                      <!-- Rendered dynamically by app.js -->
+                      
                     </div>
                   </div>
                 </div>
 
-                <!-- NEW ROWS 2 & 3: 8 Responsive Glass KPI Stat Cards -->
+                
                 <div id="metric-cards" class="kpi-grid">
-                  <!-- Rendered dynamically by app.js -->
+                  
                 </div>
 
-                <!-- Hidden legacy container to preserve bindings -->
+                
                 <div id="admin-summary-cards" hidden></div>
 
-                <!-- Action Controls Bar -->
+                
                 <div class="validation-row" style="margin-bottom: 24px;">
                   <button id="admin-run-allocation" class="button button-primary" type="button">Run allocation <span aria-hidden="true">→</span></button>
                   <button id="admin-reset-allocation" class="button button-secondary" type="button">Reset current allocation</button>
@@ -376,7 +376,7 @@
                   <span id="admin-action-message" class="validation-message" role="status" aria-live="polite"></span>
                 </div>
 
-                <!-- Published Run Results Explorer -->
+                
                 <div id="results-section" class="results-section" hidden aria-labelledby="results-heading">
                   <div class="section-heading result-heading">
                     <div>
@@ -422,7 +422,7 @@
                   </section>
                 </div>
 
-                <!-- Audit History -->
+                
                 <section class="card companies-card" style="margin-top: 20px;">
                   <div class="card-heading">
                     <div><h3 style="margin: 0; font-size: 16px; font-weight: 700;">Previous Allocation Runs</h3><p class="muted small">Retained execution logs for audit and verification.</p></div>
@@ -436,7 +436,7 @@
                 </section>
               </section>
 
-              <!-- Admin Candidates View -->
+              
               <section id="admin-candidates-view" class="view" hidden>
                 <div class="section-heading">
                   <div><h2>Candidate Profiles & Status</h2><p class="muted">Registry of registered candidate profiles and their ordered opportunity preferences.</p></div>
@@ -452,7 +452,7 @@
                 </section>
               </section>
 
-              <!-- Admin Opportunities View -->
+              
               <section id="admin-opportunities-view" class="view" hidden>
                 <div class="section-heading">
                   <div><h2>Opportunity Seats & Requirements</h2><p class="muted">Edit capacity or skill requirements used in the deferred acceptance algorithm.</p></div>
@@ -472,7 +472,7 @@
                 </section>
               </section>
 
-              <!-- Admin Account Settings Drawer / Panel -->
+              
               <section id="admin-account-settings" class="card admin-management-card" hidden>
                 <div class="card-heading">
                   <div>
@@ -517,11 +517,11 @@
             </div>
           </section>
 
-          <!-- ============================================== -->
-          <!-- 3.2 CANDIDATE PORTAL VIEW                       -->
-          <!-- ============================================== -->
+          
+          
+          
           <section id="candidate-view" class="view" hidden>
-            <!-- Candidate Login Screen -->
+            
             <div id="candidate-login" class="card auth-card">
               <button class="auth-form-back" type="button" data-back-roles>← All sign-in options</button>
               <div class="auth-intro">
@@ -539,7 +539,7 @@
               <p id="login-message" class="validation-message" role="status" aria-live="polite"></p>
             </div>
 
-            <!-- Candidate Dashboard -->
+            
             <div id="candidate-dashboard" hidden>
               <section class="card candidate-welcome-card">
                 <div>
@@ -551,7 +551,7 @@
 
               <section id="candidate-allocation-status" class="card candidate-status" aria-live="polite"></section>
 
-              <!-- Profile Editor -->
+              
               <section class="card profile-editor-card" id="profile-editor-card">
                 <div class="card-heading">
                   <div>
@@ -575,7 +575,7 @@
                 </form>
               </section>
 
-              <!-- Preference Reordering Editor -->
+              
               <section class="card preference-editor-card" id="preference-editor-card">
                 <div class="card-heading">
                   <div>
@@ -596,7 +596,7 @@
                 </div>
               </section>
 
-              <!-- Allocation Outcome Details & AI Assistant -->
+              
               <div id="candidate-allocation-details" hidden>
                 <div id="candidate-outcome" class="candidate-outcome-grid"></div>
                 <section class="card candidate-replay-card" aria-labelledby="candidate-replay-heading">
@@ -633,7 +633,7 @@
                     </div>
                   </section>
 
-                  <!-- AI Assistant Chat -->
+                  
                   <section class="card candidate-chat-card" aria-labelledby="candidate-chat-heading">
                     <div class="card-heading">
                       <div>
@@ -657,7 +657,7 @@
                 </div>
               </div>
 
-              <!-- Candidate Password Settings -->
+              
               <details class="card password-settings" style="margin-top: 20px;">
                 <summary style="font-weight: 700; cursor: pointer;">Change Account Password</summary>
                 <form id="candidate-password-form" class="password-change-form" style="display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap;">
@@ -670,9 +670,9 @@
             </div>
           </section>
 
-          <!-- ============================================== -->
-          <!-- 3.3 ALGORITHM TRACE VIEW                        -->
-          <!-- ============================================== -->
+          
+          
+          
           <section id="algorithm-view" class="view" hidden>
             <div class="section-heading">
               <div><h2>Allocation Step Trace</h2><p class="muted">Replay the step-by-step queue proposals and priority heap operations.</p></div>
@@ -712,9 +712,9 @@
             </section>
           </section>
 
-          <!-- ============================================== -->
-          <!-- 3.4 POLICY SCENARIOS VIEW                       -->
-          <!-- ============================================== -->
+          
+          
+          
           <section id="fairness-view" class="view" hidden>
             <div class="section-heading">
               <div><h2>Synthetic Policy Scenarios</h2><p class="muted">Descriptive comparison of synthetic cohort allocation rates across policy weights.</p></div>
@@ -742,6 +742,6 @@
     </div>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
-    <script src="/static/app.js?v=scenario-drag-v1" defer></script>
+    <script src="/static/app.js?v=chat-markdown-v2" defer></script>
   </body>
 </html>

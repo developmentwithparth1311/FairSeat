@@ -52,6 +52,113 @@
   function pct(value) { return `${fmt((Number(value) || 0) * 100, 1)}%`; }
   function human(value) { return String(value ?? "").replaceAll("_", " ").replace(/\b\w/g, (c) => c.toUpperCase()); }
 
+  function renderMarkdownInline(value) {
+    let html = esc(value);
+    const code = [];
+    html = html.replace(/`([^`]+)`/g, (_, content) => {
+      const token = `\u0000CODE${code.length}\u0000`;
+      code.push(`<code>${content}</code>`);
+      return token;
+    });
+    html = html.replace(/\[((?:[^\]]+))\]\((https?:\/\/[^\s)]+)\)/g,
+      '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    html = html.replace(/\*\*(.+?)\*\*|__(.+?)__/g, "<strong>$1$2</strong>");
+    html = html.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
+    html = html.replace(/\[KB-(\d+)\]/g, '<span class="chat-citation">KB-$1</span>');
+    return html.replace(/\u0000CODE(\d+)\u0000/g, (_, index) => code[Number(index)]);
+  }
+
+  function normalizeAssistantMarkdown(value) {
+    return String(value ?? "")
+      .replace(/\\([*#|_`-])/g, "$1")
+      .replace(/\\(?=[.)])/g, "")
+      .replace(/\\[ \t]*(?=\r?\n|$)/g, "")
+      .replace(/【\s*KB-(\d+)\s*】/gi, "[KB-$1]")
+      .replace(/\u00a0/g, " ");
+  }
+
+  function renderAssistantMarkdown(value) {
+    const lines = normalizeAssistantMarkdown(value).replace(/\r\n?/g, "\n").split("\n");
+    const output = [];
+    let paragraph = [];
+    let list = null;
+
+    const flushParagraph = () => {
+      if (!paragraph.length) return;
+      output.push(`<p>${paragraph.map(renderMarkdownInline).join("<br>")}</p>`);
+      paragraph = [];
+    };
+    const flushList = () => {
+      if (!list) return;
+      output.push(`<${list.type}>${list.items.map((item) => `<li>${renderMarkdownInline(item)}</li>`).join("")}</${list.type}>`);
+      list = null;
+    };
+    const cells = (line) => line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((cell) => cell.trim());
+    const isTableDivider = (line) => {
+      const values = cells(line);
+      return values.length > 1 && values.every((cell) => /^:?-{3,}:?$/.test(cell));
+    };
+
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i];
+      const trimmed = line.trim();
+      if (!trimmed) {
+        flushParagraph();
+        flushList();
+        continue;
+      }
+
+      if (trimmed.includes("|") && i + 1 < lines.length && isTableDivider(lines[i + 1])) {
+        flushParagraph();
+        flushList();
+        const headers = cells(trimmed);
+        i += 2;
+        const rows = [];
+        while (i < lines.length && lines[i].trim().includes("|")) {
+          rows.push(cells(lines[i]));
+          i += 1;
+        }
+        i -= 1;
+        output.push(`<div class="chat-table-wrap"><table><thead><tr>${headers.map((cell) => `<th>${renderMarkdownInline(cell)}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => `<tr>${headers.map((_, index) => `<td>${renderMarkdownInline(row[index] || "")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
+        continue;
+      }
+
+      const heading = trimmed.match(/^(#{1,3})\s+(.+)$/);
+      if (heading) {
+        flushParagraph();
+        flushList();
+        const level = heading[1].length;
+        output.push(`<h${level}>${renderMarkdownInline(heading[2])}</h${level}>`);
+        continue;
+      }
+
+      const quote = trimmed.match(/^>\s?(.*)$/);
+      if (quote) {
+        flushParagraph();
+        flushList();
+        output.push(`<blockquote>${renderMarkdownInline(quote[1])}</blockquote>`);
+        continue;
+      }
+
+      const bullet = trimmed.match(/^[-*+]\s+(.+)$/);
+      const numbered = trimmed.match(/^\d+[.)]\s+(.+)$/);
+      if (bullet || numbered) {
+        flushParagraph();
+        const type = bullet ? "ul" : "ol";
+        if (list && list.type !== type) flushList();
+        if (!list) list = { type, items: [] };
+        list.items.push((bullet || numbered)[1]);
+        continue;
+      }
+
+      flushList();
+      paragraph.push(trimmed);
+    }
+    flushParagraph();
+    flushList();
+    return output.join("");
+  }
+
   function showToast(message, error = false) {
     const el = $("#toast");
     if (!el) return;
@@ -415,48 +522,40 @@
     const hasHistoryDiff = history.length >= 2;
     const prevS = hasHistoryDiff ? history[1]?.summary : null;
 
-    // 1. Total Candidates
     const candCount = s?.candidates ?? dashboard?.candidate_count ?? null;
     const candDelta = (hasHistoryDiff && candCount != null && prevS?.candidates != null)
       ? (candCount - prevS.candidates) : null;
 
-    // 2. Placed Candidates
     const placedCount = s?.assigned != null ? s.assigned : null;
     const placedDelta = (hasHistoryDiff && placedCount != null && prevS?.assigned != null)
       ? (placedCount - prevS.assigned) : null;
     const placedRate = (placedCount != null && candCount) ? pct(placedCount / candCount) : null;
 
-    // 3. Unmatched Candidates
     const unmatchedCount = s?.unmatched != null ? s.unmatched : null;
     const unmatchedDelta = (hasHistoryDiff && unmatchedCount != null && prevS?.unmatched != null)
       ? (unmatchedCount - prevS.unmatched) : null;
 
-    // 4. Opportunities
     const compCount = s?.companies ?? dashboard?.opportunity_count ?? null;
     const compDelta = (hasHistoryDiff && compCount != null && prevS?.companies != null)
       ? (compCount - prevS.companies) : null;
 
-    // 5. Seats Filled
     const seatsFilledText = (s?.seats_filled != null && s?.total_seats)
       ? `${s.seats_filled} / ${s.total_seats}`
       : "—";
     const seatsDelta = (hasHistoryDiff && s?.seats_filled != null && prevS?.seats_filled != null)
       ? (s.seats_filled - prevS.seats_filled) : null;
 
-    // 6. Utilization
     const utilVal = s?.capacity_utilization != null
       ? pct(s.capacity_utilization)
       : "—";
     const utilDelta = (hasHistoryDiff && s?.capacity_utilization != null && prevS?.capacity_utilization != null)
       ? `${((s.capacity_utilization - prevS.capacity_utilization) * 100).toFixed(1)}%` : null;
 
-    // 7. Average Fit Score
     const matched = (state.result?.candidates || []).filter(c => c.allocation?.status === "matched" && c.allocation?.score != null);
     const avgScore = matched.length
       ? fmt(matched.reduce((acc, c) => acc + c.allocation.score, 0) / matched.length, 1)
       : "—";
 
-    // 8. Algorithm Operations
     const ops = state.result?.operation_counts?.queue_pushes ?? state.result?.operation_counts?.proposals ?? "—";
 
     function renderDelta(diff, inverse = false) {
@@ -526,9 +625,6 @@
       }
     ];
 
-    // The allocator dashboard polls for live data. Keep the existing card DOM
-    // when the displayed values have not changed so its entrance animation and
-    // focus/layout state are not restarted on every poll.
     const renderSignature = JSON.stringify(kpis.map(({ label, value, caption, delta }) => [label, value, caption, delta]));
     if (container.dataset.renderSignature === renderSignature && container.children.length === kpis.length) return;
 
@@ -1046,7 +1142,6 @@
              opportunities_updated: "Opportunity details changed · run again" }[allocationState.status] || "Not allocated yet");
     }
 
-    // Sidebar real counters and quota progress widget
     if ($("#sidebar-badge-candidates")) $("#sidebar-badge-candidates").textContent = dashboard.candidate_count ?? "—";
     if ($("#sidebar-badge-opportunities")) $("#sidebar-badge-opportunities").textContent = dashboard.opportunity_count ?? "—";
 
@@ -1062,7 +1157,6 @@
     }
     if ($("#sidebar-policy-text")) $("#sidebar-policy-text").textContent = "FairSeat Allocation Engine";
 
-    // Render KPI Cards and Charts
     renderKpiCards(dashboard);
     if (hasCurrentRun) {
       if (state.result?.run_id !== current.run_id) renderResults(current);
@@ -1367,8 +1461,9 @@
     const messages = $("#chat-messages");
     if (!messages) return null;
     const bubble = document.createElement("div");
-    bubble.className = `chat-bubble ${role}`;
-    bubble.textContent = text;
+    bubble.className = `chat-bubble ${role}${role === "assistant" ? " chat-markdown" : ""}`;
+    if (role === "assistant") bubble.innerHTML = renderAssistantMarkdown(text);
+    else bubble.textContent = text;
     messages.appendChild(bubble);
     if (sources.length) {
       const sourceList = document.createElement("div");
@@ -1439,7 +1534,6 @@
       reducedMotion?.addEventListener?.("change", syncHeroMotion);
     }
 
-    // Reuse the existing login forms in the standalone sign-in surface.
     const authPanelHost = $("#auth-panel-host");
     if (authPanelHost) {
       const adminLoginPanel = $("#admin-login-panel");
@@ -1448,7 +1542,6 @@
       if (candidateLoginPanel) authPanelHost.append(candidateLoginPanel);
     }
 
-    // Tab switching
     document.querySelectorAll(".tab").forEach((tab) => tab.addEventListener("click", () => activateView(tab.dataset.view)));
 
     document.querySelectorAll("[data-open-auth]").forEach((button) => button.addEventListener("click", showSignIn));
@@ -1482,20 +1575,16 @@
     $("#demo-prev")?.addEventListener("click", () => renderDemoStep(activeDemoStep - 1));
     $("#demo-next")?.addEventListener("click", () => renderDemoStep(activeDemoStep + 1));
 
-    // Role selection
     $("#choose-candidate")?.addEventListener("click", () => chooseRole("candidate"));
     $("#choose-admin")?.addEventListener("click", () => chooseRole("admin"));
 
-    // Segmented chart buttons
     $("#seg-btn-sector")?.addEventListener("click", () => renderBarChart("sector"));
     $("#seg-btn-score")?.addEventListener("click", () => renderBarChart("score"));
     $("#seg-btn-rank")?.addEventListener("click", () => renderBarChart("rank"));
 
-    // Header actions
     $("#header-refresh-btn")?.addEventListener("click", () => $("#admin-refresh")?.click());
     $("#header-run-btn")?.addEventListener("click", () => $("#admin-run-allocation")?.click());
 
-    // Sidebar settings drawer toggle
     $("#sidebar-toggle-settings")?.addEventListener("click", () => {
       const panel = $("#admin-account-settings");
       if (panel) {
@@ -1504,7 +1593,6 @@
       }
     });
 
-    // Collapsible Sidebar Controller
     function toggleSidebar(forceState) {
       const sidebar = $("#app-sidebar");
       if (!sidebar) return;
@@ -1525,7 +1613,6 @@
       }
     } catch (_) {}
 
-    // Global Cmd+K / Ctrl+K and [ shortcuts
     window.addEventListener("keydown", (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -1540,7 +1627,6 @@
       }
     });
 
-    // Sync topbar search with candidate search
     $("#topbar-search-input")?.addEventListener("input", (e) => {
       const candSearch = $("#candidate-search");
       if (candSearch) {
@@ -1549,7 +1635,6 @@
       }
     });
 
-    // Candidate Profile Form
     $("#candidate-profile-form")?.addEventListener("submit", async (event) => {
       event.preventDefault();
       const button = $("#save-profile");
@@ -1581,7 +1666,6 @@
       }
     });
 
-    // Preference reordering handlers
     $("#add-preference")?.addEventListener("click", () => {
       const id = $("#preference-opportunity")?.value;
       if (id && !state.preferenceIds.includes(id)) {
@@ -1693,7 +1777,6 @@
     $("#candidate-preferences")?.addEventListener("click", () => { state.candidateDirty = true; });
     $("#add-preference")?.addEventListener("click", () => { state.candidateDirty = true; });
 
-    // Admin allocation actions
     $("#load-sample")?.addEventListener("click", () => loadSample().catch((error) => showToast(error.message, true)));
     $("#admin-run-allocation")?.addEventListener("click", async () => {
       const button = $("#admin-run-allocation");
@@ -1847,7 +1930,6 @@
     });
     $("#load-scenarios")?.addEventListener("click", loadScenarios);
 
-    // Candidate Auth Form
     $("#candidate-login-form")?.addEventListener("submit", async (event) => {
       event.preventDefault();
       const button = $("#login-button");
@@ -1887,7 +1969,6 @@
       }
     });
 
-    // Admin Auth Form
     $("#admin-login-form")?.addEventListener("submit", async (event) => {
       event.preventDefault();
       const button = $("#admin-login-button");
